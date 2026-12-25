@@ -72,6 +72,33 @@
                 </div>
             </div>
 
+            <!-- Card do aviso de versão nova -->
+            <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                <div class="p-6">
+                    <h3 class="font-semibold tracking-tight">Aviso de versão nova dentro do app (opcional)</h3>
+                    <p class="text-sm text-muted-foreground">Só para apps que consultam este painel. Envie o APK novo junto. Com o código em branco, o app não mostra aviso.</p>
+                </div>
+                <div class="p-6 pt-0">
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <div>
+                                <label for="versionName" class="text-sm font-medium">Versão</label>
+                                <input type="text" id="versionName" name="versionName" class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-1" value="<%= app && app.versionName ? app.versionName : '' %>" maxlength="20" placeholder="1.9">
+                                <p class="mt-1 text-xs text-muted-foreground">O que o cliente vê.</p>
+                            </div>
+                            <div>
+                                <label for="versionCode" class="text-sm font-medium">Código da versão</label>
+                                <input type="text" id="versionCode" name="versionCode" class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-1" value="<%= app && app.versionCode ? app.versionCode : '' %>" inputmode="numeric" pattern="[0-9]{1,9}" title="Só números" placeholder="10">
+                                <p class="mt-1 text-xs text-muted-foreground">Número do APK (versionCode). Aumenta a cada versão.</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="versionNotes" class="text-sm font-medium">O que mudou</label>
+                                <input type="text" id="versionNotes" name="versionNotes" class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-1" value="<%= app && app.versionNotes ? app.versionNotes : '' %>" maxlength="300" placeholder="Melhorias na TV ao vivo e no player.">
+                                <p class="mt-1 text-xs text-muted-foreground">Texto que aparece no aviso.</p>
+                            </div>
+                        </div>
+                </div>
+            </div>
+
             <!-- Card de Tutoriais -->
             <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
                 <div class="p-6 flex justify-between items-center gap-4">

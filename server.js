@@ -147,6 +147,13 @@ function loadApps() {
     }
 }
 
+// Código da versão do APK (versionCode do Android): inteiro positivo. 0 = não informado.
+function parseVersionCode(value) {
+    const text = String(value === undefined || value === null ? '' : value).trim();
+    const code = /^\d{1,9}$/.test(text) ? Number(text) : 0;
+    return code > 0 ? code : 0;
+}
+
 function saveApps(apps) {
     const tmpFile = DATA_FILE + '.tmp';
     fs.writeJsonSync(tmpFile, apps);
@@ -460,6 +467,35 @@ app.get('/download/:slug', (req, res) => {
         console.error('Erro na rota de download:', error);
         return res.status(500).send('Erro ao processar download.');
     }
+});
+
+// Consultado pelo próprio aplicativo ao abrir, para avisar que há versão nova.
+// Sem código de versão no cadastro (ou sem APK), responde 404 e o app não mostra aviso.
+app.get('/versao/:slug', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const appData = loadApps().find(a => a.slug === req.params.slug);
+    const code = appData ? parseVersionCode(appData.versionCode) : 0;
+    const target = appData ? String(appData.downloadUrl || '').trim() : '';
+    if (!code || !target) {
+        return res.status(404).json({ error: 'Versão não informada para este app.' });
+    }
+
+    let size = 0;
+    if (target.startsWith('/uploads/')) {
+        try {
+            size = fs.statSync(path.join(UPLOADS_DIR, path.basename(target))).size;
+        } catch {
+            return res.status(404).json({ error: 'APK não encontrado.' });
+        }
+    }
+
+    res.json({
+        code,
+        name: String(appData.versionName || ''),
+        notes: String(appData.versionNotes || ''),
+        size,
+        url: `${BASE_URL}/download/${encodeURIComponent(appData.slug)}`
+    });
 });
 
 app.get('/:slug', async (req, res, next) => {
@@ -828,6 +864,12 @@ app.post('/save', ensureAuthenticated, upload.fields([
         }
         delete appData.logo_url;
         delete appData.download_url;
+
+        // Aviso de versão nova dentro do app (rota /versao/:slug)
+        const versionText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+        appData.versionName = versionText(req.body.versionName, 20);
+        appData.versionCode = parseVersionCode(req.body.versionCode) || '';
+        appData.versionNotes = versionText(req.body.versionNotes, 300);
 
         // Compatibilidade de dispositivos (painel)
         const devicesField = req.body.devices;
