@@ -866,7 +866,8 @@ app.post('/save', ensureAuthenticated, upload.fields([
         delete appData.download_url;
 
         // Aviso de versão nova dentro do app (rota /versao/:slug)
-        const versionText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+        // O navegador envia quebra de linha como CRLF; no limite de caracteres ela conta como um só
+        const versionText = (value, max) => (typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim().slice(0, max) : '');
         appData.versionName = versionText(req.body.versionName, 20);
         appData.versionCode = parseVersionCode(req.body.versionCode) || '';
         appData.versionNotes = versionText(req.body.versionNotes, 300);

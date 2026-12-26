@@ -92,8 +92,13 @@
                             </div>
                             <div class="md:col-span-2">
                                 <label for="versionNotes" class="text-sm font-medium">O que mudou</label>
-                                <input type="text" id="versionNotes" name="versionNotes" class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-1" value="<%= app && app.versionNotes ? app.versionNotes : '' %>" maxlength="300" placeholder="Melhorias na TV ao vivo e no player.">
-                                <p class="mt-1 text-xs text-muted-foreground">Texto que aparece no aviso.</p>
+                                <textarea id="versionNotes" name="versionNotes" rows="6" maxlength="600" class="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" placeholder="• Melhorias na TV ao vivo&#10;• Player mais rápido"><%= app && app.versionNotes ? app.versionNotes : '' %></textarea>
+                                <p class="mt-1 text-xs text-muted-foreground">Texto que aparece no aviso. Enter pula linha. <span id="versionNotesCount"></span></p>
+                                <p class="mt-3 text-xs font-medium">Prévia na TV</p>
+                                <div style="margin-top:4px;max-width:360px;padding:12px 14px;border-radius:8px;background:#141a24;">
+                                    <div id="versionNotesPreview" style="font-size:14px;line-height:1.25;color:#d5dae2;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;"></div>
+                                </div>
+                                <p id="versionNotesCut" class="mt-1 text-xs" style="display:none;color:#d97706;">O app mostra só 6 linhas; o restante aparece cortado com “…”.</p>
                             </div>
                         </div>
                 </div>
@@ -403,6 +408,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const deviceInputs = document.querySelectorAll('input[name="devices"]');
     deviceInputs.forEach(i => i.addEventListener('change', syncInstructionVisibility));
     syncInstructionVisibility();
+
+    // Contador e prévia do "O que mudou"
+    const notes = document.getElementById('versionNotes');
+    if (notes) {
+        const count = document.getElementById('versionNotesCount');
+        const preview = document.getElementById('versionNotesPreview');
+        const cut = document.getElementById('versionNotesCut');
+        const drawNotes = () => {
+            count.textContent = `${notes.value.length}/${notes.maxLength}`;
+            preview.textContent = notes.value.trim();
+            cut.style.display = preview.scrollHeight > preview.clientHeight + 1 ? '' : 'none';
+        };
+        notes.addEventListener('input', drawNotes);
+        drawNotes();
+    }
 
     // Lógica para adicionar tutoriais em vídeo
     function addVideoTutorial() {
