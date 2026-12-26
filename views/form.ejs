@@ -93,12 +93,14 @@
                             <div class="md:col-span-2">
                                 <label for="versionNotes" class="text-sm font-medium">O que mudou</label>
                                 <textarea id="versionNotes" name="versionNotes" rows="6" maxlength="600" class="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" placeholder="• Melhorias na TV ao vivo&#10;• Player mais rápido"><%= app && app.versionNotes ? app.versionNotes : '' %></textarea>
-                                <p class="mt-1 text-xs text-muted-foreground">Texto que aparece no aviso. Enter pula linha. <span id="versionNotesCount"></span></p>
-                                <p class="mt-3 text-xs font-medium">Prévia na TV</p>
-                                <div style="margin-top:4px;max-width:360px;padding:12px 14px;border-radius:8px;background:#141a24;">
-                                    <div id="versionNotesPreview" style="font-size:14px;line-height:1.25;color:#d5dae2;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;"></div>
+                                <p class="mt-1 text-xs text-muted-foreground">Texto que aparece no aviso. Até 6 linhas; linha longa que quebra conta como duas. <span id="versionNotesCount"></span></p>
+                                <p id="versionNotesError" class="mt-1 text-xs" style="display:none;color:#ef4444;"></p>
+                                <p class="mt-3 text-xs font-medium">Prévia no app</p>
+                                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter&display=swap">
+                                <div style="margin-top:4px;width:289px;padding:12px 14px;border-radius:8px;background:#141a24;">
+                                    <!-- mesma proporção de largura e letra do aviso no celular, onde cabe menos texto -->
+                                    <div id="versionNotesPreview" style="width:261px;font-family:Inter,sans-serif;font-size:14px;line-height:18px;color:#d5dae2;white-space:pre-wrap;overflow-wrap:break-word;"></div>
                                 </div>
-                                <p id="versionNotesCut" class="mt-1 text-xs" style="display:none;color:#d97706;">O app mostra só 6 linhas; o restante aparece cortado com “…”.</p>
                             </div>
                         </div>
                 </div>
@@ -414,13 +416,19 @@ document.addEventListener('DOMContentLoaded', function() {
     if (notes) {
         const count = document.getElementById('versionNotesCount');
         const preview = document.getElementById('versionNotesPreview');
-        const cut = document.getElementById('versionNotesCut');
+        const error = document.getElementById('versionNotesError');
         const drawNotes = () => {
-            count.textContent = `${notes.value.length}/${notes.maxLength}`;
             preview.textContent = notes.value.trim();
-            cut.style.display = preview.scrollHeight > preview.clientHeight + 1 ? '' : 'none';
+            const lines = Math.round(preview.offsetHeight / 18);
+            const message = lines > 6 ? `O app mostra só 6 linhas. Encurte o texto (está com ${lines}).` : '';
+            count.textContent = `${lines}/6 linhas`;
+            error.textContent = message;
+            error.style.display = message ? '' : 'none';
+            // com mensagem, o navegador não deixa salvar
+            notes.setCustomValidity(message);
         };
         notes.addEventListener('input', drawNotes);
+        document.fonts.addEventListener('loadingdone', drawNotes);
         drawNotes();
     }
 

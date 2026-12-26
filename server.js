@@ -870,7 +870,8 @@ app.post('/save', ensureAuthenticated, upload.fields([
         const versionText = (value, max) => (typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim().slice(0, max) : '');
         appData.versionName = versionText(req.body.versionName, 20);
         appData.versionCode = parseVersionCode(req.body.versionCode) || '';
-        appData.versionNotes = versionText(req.body.versionNotes, 300);
+        // O aviso do app mostra no máximo 6 linhas
+        appData.versionNotes = versionText(req.body.versionNotes, 600).split('\n').slice(0, 6).join('\n');
 
         // Compatibilidade de dispositivos (painel)
         const devicesField = req.body.devices;
